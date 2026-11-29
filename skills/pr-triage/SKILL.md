@@ -19,7 +19,7 @@ re-summarize the PR, or post "still waiting" for noise.
 Outside T3 there is no event payload. Read the state yourself:
 
 ```bash
-gh pr view <n> --json state,headRefOid,mergeStateStatus,mergeable,statusCheckRollup,reviews,comments
+gh pr view <n> --json state,isDraft,headRefOid,mergeStateStatus,mergeable,statusCheckRollup,reviews,comments
 ```
 
 Map it onto the table below: `state` → done; `mergeStateStatus` BEHIND/DIRTY or
@@ -35,7 +35,7 @@ network). It applies this table and priority order and prints `<class>: <reason>
 Keep its state per PR in the scratchpad, or `${TMPDIR:-/tmp}/pr-triage/`:
 
 ```bash
-gh pr view <n> --json state,headRefOid,mergeStateStatus,mergeable,statusCheckRollup,reviews,comments \
+gh pr view <n> --json state,isDraft,headRefOid,mergeStateStatus,mergeable,statusCheckRollup,reviews,comments \
   | python3 scripts/classify.py --last-handled "$S" --save "$S"   # S=${TMPDIR:-/tmp}/pr-triage/<repo>-<n>.json
 ```
 
@@ -83,8 +83,11 @@ done > rebase > ci-fail > finding > green > noise.
   in the intended path → fix. Otherwise decline (see below) and resolve. Keep
   scope: decline speculative edge cases, extra tests, and refactors as follow-ups.
 - **green** → if merging was authorized (ship, signalbox, "merge it", "full
-  send"), run the merge gate: `git fetch`, head unchanged, not BEHIND/DIRTY,
-  no unresolved real findings, review bots finished. Then merge (T3:
+  send"), run the merge gate on a fresh `gh pr view`: current `headRefOid`
+  equals the SHA that went green (`green_head` in the `--save` state; the
+  reason prints it as "green (head <sha>)"), `isDraft` is false,
+  `mergeStateStatus` is not BEHIND, DIRTY or BLOCKED (UNSTABLE is fine: only
+  optional checks failed), no unresolved real findings, review bots finished. Then merge (T3:
   `pull_request_merge`; elsewhere: `gh pr merge <n>`). If not authorized
   ("full stop" means: leave it ready, never merge), stop watching (T3:
   `unwatch_pull_request`) and report "ready" in one line.

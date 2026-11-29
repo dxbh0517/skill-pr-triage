@@ -192,6 +192,33 @@ class StaleAndHandledTests(unittest.TestCase):
         self.assertEqual(cls(pr(headRefOid="c" * 40), snap), "green")
 
 
+class CheckResultTests(unittest.TestCase):
+    def test_check_run_with_context_field(self):
+        c = {"__typename": "CheckRun", "name": "ci", "context": "x", "status": "IN_PROGRESS", "conclusion": ""}
+        self.assertEqual(classify.check_result(c), "pending")
+
+    def test_typename_less_check_run(self):
+        c = {"name": "ci", "context": "x", "status": "COMPLETED", "conclusion": "FAILURE"}
+        self.assertEqual(classify.check_result(c), "fail")
+
+    def test_typename_less_status_context(self):
+        self.assertEqual(classify.check_result({"context": "ci", "state": "FAILURE"}), "fail")
+
+
+class GreenHeadTests(unittest.TestCase):
+    def test_green_records_head(self):
+        r = classify.classify(pr(statusCheckRollup=[check("ci")]))
+        self.assertEqual(r["snapshot"]["green_head"], HEAD)
+        self.assertIn(f"(head {HEAD})", r["reason"])
+
+    def test_green_state_with_different_head_not_handled(self):
+        snap = classify.classify(pr(statusCheckRollup=[check("ci")]))["snapshot"]
+        new = "d" * 40
+        r = classify.classify(pr(headRefOid=new, statusCheckRollup=[check("ci")]), snap)
+        self.assertEqual(r["class"], "green")
+        self.assertNotIn("already handled", r["reason"])
+
+
 class CliTests(unittest.TestCase):
     def run_cli(self, *args, stdin=None):
         out = io.StringIO()

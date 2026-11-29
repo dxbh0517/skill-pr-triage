@@ -69,7 +69,9 @@ def check_name(c):
 
 def check_result(c):
     """Return 'fail', 'ok' or 'pending' for one statusCheckRollup entry."""
-    if c.get("__typename") == "StatusContext" or "context" in c:
+    typename = c.get("__typename")
+    is_status = typename == "StatusContext" if typename else ("context" in c and "status" not in c)
+    if is_status:
         state = (c.get("state") or "").upper()
         return "fail" if state in CHECK_FAIL else "ok" if state in CHECK_OK else "pending"
     if (c.get("status") or "").upper() != "COMPLETED":
@@ -167,11 +169,11 @@ def classify(pr, last=None, optional=()):
 
     pending = sorted(n for n, r in results.items() if r == "pending")
     if not failed and not pending and state == "OPEN":
-        if same_head and last.get("class") == "green":
+        if head and last.get("class") == "green" and last.get("green_head", last.get("head")) == head:
             add("noise", f"green on {head[:7]} already handled")
         else:
-            add("green", f"all {len(results)} checks passed on {head[:7]}" if results
-                else f"no checks reported on {head[:7]}")
+            add("green", (f"all {len(results)} checks passed" if results else "no checks reported")
+                + f" (head {head})")
     elif pending:
         add("noise", f"{len(pending)} check(s) still running: {', '.join(pending)}")
 
@@ -186,6 +188,8 @@ def classify(pr, last=None, optional=()):
         "reviews": reviews_snapshot,
         "failed_checks": failed,
     }
+    if top["class"] == "green":
+        snapshot["green_head"] = head  # merge gate: current headRefOid must equal this
     return {"class": top["class"], "reason": "; ".join(same), "events": events, "snapshot": snapshot}
 
 

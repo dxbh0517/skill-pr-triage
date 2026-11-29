@@ -1,0 +1,11 @@
+{
+  "name": "pr-triage",
+  "title": "PR Triage",
+  "tagline": "Classify each PR wake-up as noise, CI fix, rebase, finding or merge, and act without wasting tokens.",
+  "category": "pr-flow",
+  "version": "1.0.0",
+  "harnesses": ["claude-code", "codex", "cursor", "t3-code"],
+  "requires": ["git", "gh", "python3>=3.8"],
+  "works_with": ["ship", "signalbox"],
+  "triggers": ["checks failed on the PR", "Vercel commented on the PR", "what does this PR need now", "PR has conflicts with base", "update on pull request"]
+}

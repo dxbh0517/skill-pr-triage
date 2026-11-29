@@ -1,0 +1,26 @@
+{
+  "should_trigger": [
+    "Update on pull request #42: vercel[bot] commented",
+    "Checks failed on PR #17, handle it",
+    "PR #88 now conflicts with its base branch",
+    "CodeRabbit left a new review on my PR, deal with it",
+    "The gh pr checks --watch I started just exited, what now?",
+    "What does PR #12 need now?",
+    "Netlify says the deploy preview failed on my pull request",
+    "New comment on the PR from greptile, triage it",
+    "All checks passed on #31, merge it if it's ready",
+    "Is this PR wake-up just noise?"
+  ],
+  "should_not_trigger": [
+    "Open a pull request for this branch",
+    "Review this diff for bugs",
+    "Do a code review of PR #50 from my teammate",
+    "Write a PR description for these changes",
+    "Fix the failing unit test in src/auth.test.ts",
+    "Rebase my local feature branch onto main",
+    "Set up GitHub Actions CI for this repo",
+    "Configure Vercel environment variables",
+    "Run the council on this plan",
+    "Orchestrate this feature across cheaper models"
+  ]
+}

@@ -1,5 +1,7 @@
 # skill-pr-triage
 
+[![skills.sh](https://skills.sh/b/dxbh0517/skill-pr-triage)](https://skills.sh/dxbh0517/skill-pr-triage)
+
 An agent skill that decides, in one step, what a pull-request wake-up needs:
 nothing, a CI fix, a rebase, a review-finding fix, or the merge. Most wake-ups
 are noise (a Vercel preview comment, a duplicate event, a review on an old
